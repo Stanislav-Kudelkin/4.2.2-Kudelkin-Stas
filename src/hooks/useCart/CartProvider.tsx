@@ -1,57 +1,41 @@
-import { useState } from 'react'
-import type { Product, CartItem } from '@/modules'
+import type { ReactNode } from 'react'
 import { CartContext } from './CartContext'
+import { useAppDispatch, useAppSelector } from '../redux.hookcs'
+import {
+  addToCart,
+  removeFromCart,
+  updateCart,
+  selectCartItems,
+  selectCartTotal,
+} from '@/store/cartSlice'
+import type { Product } from '@/modules'
 
-export const CartProvider = ({ children }: { children: React.ReactNode }) => {
-  const [cart, setCart] = useState<CartItem[]>([])
+interface CartProviderProps {
+  children: ReactNode
+}
 
-  const addToCart = (product: Product, quantity: number = 1) => {
-    setCart((prev) => {
-      const same = prev.find((item) => item.product.id === product.id)
-      if (same) {
-        return prev.map((item) =>
-          item.product.id === product.id ? { ...item, quantity } : item
-        )
-      }
-      return [...prev, { product, quantity }]
-    })
+export const CartProvider = ({ children }: CartProviderProps) => {
+  const dispatch = useAppDispatch()
+
+  const cart = useAppSelector(selectCartItems)
+  const total = useAppSelector(selectCartTotal)
+
+  const addToCartHandler = (product: Product, quantity: number = 1) => {
+    dispatch(addToCart({ product, quantity }))
   }
-
-  const removeFromCart = (productId: number) => {
-    setCart((prev) => prev.filter((item) => item.product.id !== productId))
+  const updateCartHandler = (product: Product, newQuantity: number) => {
+    dispatch(updateCart({ product, newQuantity }))
   }
-
-  const updateCart = (product: Product, newQuantity: number) => {
-    setCart((prev) => {
-      if (newQuantity < 1) {
-        return prev.filter((item) => item.product.id !== product.id)
-      }
-
-      const same = prev.find((item) => item.product.id === product.id)
-
-      if (same) {
-        return prev.map((item) =>
-          item.product.id === product.id
-            ? { ...item, quantity: newQuantity }
-            : item
-        )
-      }
-      return [...prev, { product, quantity: newQuantity }]
-    })
+  const removeFromCartHandler = (productId: number) => {
+    dispatch(removeFromCart(productId))
   }
-
-  const total = cart.reduce(
-    (acc, item) => acc + item.product.price * item.quantity,
-    0
-  )
-
   return (
     <CartContext.Provider
       value={{
         cart,
-        addToCart,
-        updateCart,
-        removeFromCart,
+        addToCart: addToCartHandler,
+        updateCart: updateCartHandler,
+        removeFromCart: removeFromCartHandler,
         total,
       }}
     >

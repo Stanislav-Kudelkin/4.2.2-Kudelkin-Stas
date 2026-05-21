@@ -21,7 +21,6 @@ export const Header = () => {
         icon={<CartIconWhite />}
         onClick={() => {
           setShowCart(!showCart)
-          console.log('click')
         }}
         quantity={totalItems > 0 ? totalItems : undefined}
       />

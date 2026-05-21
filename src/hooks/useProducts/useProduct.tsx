@@ -1,31 +1,20 @@
-import { useState, useEffect } from 'react'
-import type { Product } from '@/modules'
+import { useEffect } from 'react'
+import { useAppSelector, useAppDispatch } from '../redux.hookcs'
+import {
+  fetchProducts,
+  selectProducts,
+  selectProductsLoading,
+  selectProductsError,
+} from '@/store/productsSlice'
 
 export const useProducts = () => {
-  const [products, setProducts] = useState<Product[]>([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
+  const dispatch = useAppDispatch()
+  const products = useAppSelector(selectProducts)
+  const loading = useAppSelector(selectProductsLoading)
+  const error = useAppSelector(selectProductsError)
 
   useEffect(() => {
-    const fetchData = async () => {
-      try {
-        setLoading(true)
-        await new Promise((resolve) => setTimeout(resolve, 2000))
-        const response = await fetch(
-          'https://res.cloudinary.com/sivadass/raw/upload/v1535817394/json/products.json'
-        )
-        if (!response.ok) throw Error(`Ошибка загрузки: ${response.status}`)
-
-        const data = await response.json()
-        setProducts(data)
-      } catch (error) {
-        console.error('Ошибка:', error)
-        setError(error instanceof Error ? error.message : 'Не известная ошибка')
-      } finally {
-        setLoading(false)
-      }
-    }
-    fetchData()
-  }, [])
+    dispatch(fetchProducts())
+  }, [dispatch])
   return { products, loading, error }
 }
